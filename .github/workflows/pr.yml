@@ -1,19 +1,27 @@
-name: CI
+name: PR
 
+# Checks for every commit of an open pull request.
+#
+# Abuse containment for a public repo: GitHub already requires maintainer
+# approval before workflows run on PRs from first-time contributors, fork PRs
+# get no secrets and a read-only token, the concurrency group below cancels
+# superseded runs of the same PR, and every job carries a hard timeout.
 on:
-  push:
-    branches: [main]
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: pr-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   package-tests:
     name: Package tests
     runs-on: macos-26
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
 
@@ -31,6 +39,7 @@ jobs:
   build-app:
     name: Build app (unsigned)
     runs-on: macos-26
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
