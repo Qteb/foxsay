@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package-tests:
+    name: Package tests
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache SwiftPM build
+        uses: actions/cache@v4
+        with:
+          path: FoxSayPackage/.build
+          key: spm-${{ runner.os }}-${{ hashFiles('FoxSayPackage/Package.resolved') }}
+          restore-keys: |
+            spm-${{ runner.os }}-
+
+      - name: Run package tests
+        run: swift test --package-path FoxSayPackage
+
+  build-app:
+    name: Build app (unsigned)
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      # Xcode 26 ships the Metal compiler as a separate downloadable component;
+      # mlx-swift's .metal kernels won't compile without it. No-op if present.
+      - name: Install Metal Toolchain
+        run: xcodebuild -downloadComponent MetalToolchain
+
+      - name: Cache DerivedData
+        uses: actions/cache@v4
+        with:
+          path: build/DerivedData
+          key: derived-${{ runner.os }}-${{ hashFiles('FoxSayPackage/Package.resolved') }}
+          restore-keys: |
+            derived-${{ runner.os }}-
+
+      # Signing needs the maintainer's certificates, which CI doesn't have.
+      # Release signing/notarization stays in scripts/build-release.sh.
+      # -skipMacroValidation: mlx-swift-lm's #hubDownloader() macro is untrusted
+      # on a fresh runner and would otherwise stop the build.
+      # -skipPackagePluginValidation: same for mlx-swift's CudaBuild build plugin.
+      - name: Build FoxSay.app
+        run: |
+          xcodebuild build \
+            -workspace FoxSay.xcworkspace \
+            -scheme FoxSay \
+            -configuration Release \
+            -destination 'generic/platform=macOS' \
+            -derivedDataPath build/DerivedData \
+            -skipMacroValidation \
+            -skipPackagePluginValidation \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Zip app bundle
+        run: |
+          ditto -c -k --keepParent \
+            "build/DerivedData/Build/Products/Release/FoxSay.app" \
+            "build/FoxSay-unsigned.zip"
+
+      - name: Upload app artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FoxSay-unsigned
+          path: build/FoxSay-unsigned.zip
+          retention-days: 14
