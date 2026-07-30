@@ -185,6 +185,51 @@ public struct AIModel: Codable, Identifiable, Sendable {
             sizeBytes: 7_000_000_000,
             capabilities: ["general", "coding", "creative"]
         ),
+
+        // Russian-focused models. Small multilingual bases are noticeably weak at
+        // Russian (sparse training data plus 2-3 tokens per Russian word), which
+        // shows when cleaning up Russian Parakeet V3 transcripts. These fine-tunes
+        // and adaptations close that gap; all are qwen3/llama architectures.
+        AIModel(
+            id: "qvikhr-3-1.7b-noreasoning",
+            name: "QVikhr 3 1.7B",
+            description: "Russian-tuned Qwen 3. Fast Russian dictation cleanup, reasoning disabled.",
+            huggingFaceId: "Vikhrmodels/QVikhr-3-1.7B-Instruction-noreasoning-MLX_4bit",
+            sizeBytes: 980_000_000,
+            capabilities: ["general"]
+        ),
+        AIModel(
+            id: "qvikhr-3-4b",
+            name: "QVikhr 3 4B",
+            description: "Russian-tuned Qwen 3. Strong Russian quality for its size.",
+            huggingFaceId: "Vikhrmodels/QVikhr-3-4B-Instruction-MLX_4bit",
+            sizeBytes: 2_280_000_000,
+            capabilities: ["general"]
+        ),
+        AIModel(
+            id: "ruadapt-qwen3-4b",
+            name: "RuadaptQwen3 4B",
+            description: "Qwen 3 with a Russian-adapted tokenizer - noticeably faster on Russian text.",
+            huggingFaceId: "bogdanminko/RuadaptQwen3-4B-Instruct-MLX-4bit",
+            sizeBytes: 2_270_000_000,
+            capabilities: ["general"]
+        ),
+        AIModel(
+            id: "yandexgpt-5-lite-8b",
+            name: "YandexGPT 5 Lite 8B",
+            description: "Yandex's open model. Excellent Russian, needs more memory.",
+            huggingFaceId: "mlx-community/YandexGPT-5-Lite-8B-instruct-4bit",
+            sizeBytes: 4_540_000_000,
+            capabilities: ["general"]
+        ),
+        AIModel(
+            id: "saiga-yandexgpt-8b",
+            name: "Saiga YandexGPT 8B",
+            description: "Community fine-tune of YandexGPT. Tops Russian chat evals in its class.",
+            huggingFaceId: "steamdroid/saiga_yandexgpt_8b-mlx-4Bit",
+            sizeBytes: 4_540_000_000,
+            capabilities: ["general", "creative"]
+        ),
     ]
 
     /// Get an AI model by its ID

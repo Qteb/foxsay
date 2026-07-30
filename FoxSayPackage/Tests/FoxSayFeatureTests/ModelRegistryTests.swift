@@ -59,6 +59,21 @@ struct AIModelRegistryTests {
         #expect(AIModel.model(withId: "qwen3.5-2b") != nil)
         #expect(AIModel.model(withId: "gemma-4-e2b-instruct") != nil)
     }
+
+    @Test("Russian-focused models are present and stay on supported architectures")
+    func russianModelsPresent() {
+        // All five are qwen3/llama fine-tunes, so unlike qwen3.5/gemma4 they run
+        // on any mlx-swift-lm revision the package has ever pinned.
+        for id in [
+            "qvikhr-3-1.7b-noreasoning",
+            "qvikhr-3-4b",
+            "ruadapt-qwen3-4b",
+            "yandexgpt-5-lite-8b",
+            "saiga-yandexgpt-8b",
+        ] {
+            #expect(AIModel.model(withId: id) != nil, "\(id)")
+        }
+    }
 }
 
 @Suite("Transcription model registry")

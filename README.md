@@ -143,6 +143,15 @@ Available AI models:
 | Gemma 4 E2B | 3.6 GB | Google's newest edge model |
 | Mistral NeMo 12B | 7.0 GB | Highest quality |
 
+Russian-focused models (fine-tunes that noticeably outperform multilingual bases on Russian):
+| Model | Size | Notes |
+|-------|------|-------|
+| QVikhr 3 1.7B | 980 MB | Russian-tuned Qwen 3, fastest Russian option |
+| RuadaptQwen3 4B | 2.3 GB | Russian-adapted tokenizer, faster Russian generation |
+| QVikhr 3 4B | 2.3 GB | Strong Russian quality for its size |
+| YandexGPT 5 Lite 8B | 4.5 GB | Yandex's open model, excellent Russian |
+| Saiga YandexGPT 8B | 4.5 GB | Top community Russian fine-tune |
+
 ### Voice Modes
 
 Voice modes change how spoken text is interpreted. Activate by saying the mode name at the start of your dictation:
